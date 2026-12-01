@@ -1,0 +1,14 @@
+@model HubForm
+@{ ViewData["Title"] = Model.Id is null ? "New hub" : "Edit hub"; }
+<h1 class="h3">@ViewData["Title"]</h1>
+<form asp-action="@(Model.Id is null ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post" class="card shadow-sm"><div class="card-body row g-3">
+    <div asp-validation-summary="All" class="text-danger small col-12"></div>
+    <div class="col-12 col-md-6"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /></div>
+    <div class="col-12 col-md-6"><label asp-for="District" class="form-label"></label><input asp-for="District" class="form-control" /></div>
+    <div class="col-12"><label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control" /></div>
+    <div class="col-12 col-md-4"><label asp-for="Capacity" class="form-label"></label><input asp-for="Capacity" class="form-control" /><div class="form-text">Whole number ≥ 1 (FR30).</div></div>
+    <div class="col-6 col-md-3"><label asp-for="OpensAt" class="form-label"></label><input asp-for="OpensAt" class="form-control" /></div>
+    <div class="col-6 col-md-3"><label asp-for="ClosesAt" class="form-label"></label><input asp-for="ClosesAt" class="form-control" /></div>
+    <div class="col-12 col-md-2 d-flex align-items-end"><div class="form-check"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div></div>
+    <div class="col-12"><button class="btn btn-warning">@T["Save"]</button> <a asp-action="Index" class="btn btn-link">@T["Back"]</a></div>
+</div></form>
