@@ -159,27 +159,9 @@ public class AccountServiceTests
     }
 }
 
-/// <summary>Report tests (R-xx).</summary>
+/// <summary>Report R2 tests (R-02). R1 tests are in RevenueReportTests.</summary>
 public class ReportServiceTests
 {
-    [Fact(DisplayName = "R-01 FR15 Revenue report excludes Cancelled and Failed orders")]
-    public void RevenueExcludesCancelledAndFailed()
-    {
-        var w = new TestWorld();
-        var kept = w.Place(w.Local, "MOMO");
-        var cancelled = w.Place(w.Local, "MOMO");
-        w.Orders.Cancel(cancelled.Id, w.CustomerActor(w.Local));
-        var failed = w.Place(w.Tourist, "PAYPAL");
-        w.ToOutForDelivery(failed);
-        w.Orders.ChangeStatus(failed.Id, OrderStatus.Failed, w.ShipperActor);
-
-        var r = w.Reports.Revenue(TestWorld.QuietAfternoon.Date, TestWorld.QuietAfternoon.Date);
-        Assert.Equal(1, r.OrderCount);
-        Assert.Equal(kept.Total, r.TotalRevenue);
-        Assert.Equal("MOMO", r.ByPaymentMethod.Single().Key);
-        Assert.Equal(200_000m, r.ByCategory.Single(c => c.Key == "noodles").Amount);
-    }
-
     [Fact(DisplayName = "R-02 FR38 Hub Utilization: prep time Confirmed->Ready and Quiet Kitchen count")]
     public void HubUtilization()
     {

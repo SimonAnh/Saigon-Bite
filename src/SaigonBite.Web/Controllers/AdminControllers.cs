@@ -231,16 +231,17 @@ public class VouchersController : AppController
 [Authorize(Roles = Roles.Admin)]
 public class ReportsController : AppController
 {
+    private readonly RevenueReportService _revenue;
     private readonly ReportService _reports;
     private readonly IClock _clock;
-    public ReportsController(ReportService reports, IClock clock) { _reports = reports; _clock = clock; }
+    public ReportsController(RevenueReportService revenue, ReportService reports, IClock clock) { _revenue = revenue; _reports = reports; _clock = clock; }
 
     public IActionResult Revenue(DateTime? from, DateTime? to)
     {
         var f = (from ?? _clock.Now.AddDays(-7)).Date;
         var t = (to ?? _clock.Now).Date;
-        if (t < f) (f, t) = (t, f);
-        return View(new RevenueViewModel { From = f, To = t, Report = _reports.Revenue(f, t) });
+        var report = _revenue.Build(f, t);
+        return View(new RevenueViewModel { From = report.From, To = report.To, Report = report });
     }
 
     public IActionResult HubUtilization() => View(new HubUtilizationViewModel { Rows = _reports.HubUtilization() });
