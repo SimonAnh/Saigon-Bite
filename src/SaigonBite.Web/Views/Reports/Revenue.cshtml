@@ -1,0 +1,25 @@
+@model RevenueViewModel
+@{ ViewData["Title"] = "R1 – " + T["Revenue"]; var r = Model.Report; }
+<h1 class="h3">R1 – @T["Revenue"]</h1>
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-6 col-md-3"><label class="form-label small">From</label><input type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-6 col-md-3"><label class="form-label small">To</label><input type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-12 col-md-2"><button class="btn btn-warning w-100">Run report</button></div>
+</form>
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="small text-muted">Orders counted</div><div class="fs-4 fw-bold">@r.OrderCount</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="small text-muted">Total revenue</div><div class="fs-4 fw-bold">@Format.Vnd(r.TotalRevenue)</div></div></div></div>
+</div>
+<p class="small text-muted">Cancelled and Failed orders are excluded. "By category" sums item sales (unit price × quantity, before discounts and fees); "By payment method" sums the rounded order totals.</p>
+<div class="row g-4">
+    <div class="col-12 col-lg-6"><div class="card shadow-sm"><div class="card-body">
+        <h2 class="h5">By brand category</h2>
+        <table class="table table-sm mb-0"><thead><tr><th>Category</th><th>Orders</th><th class="text-end">Item sales</th></tr></thead>
+            <tbody>@foreach (var row in r.ByCategory) { <tr><td>@row.Key</td><td>@row.Orders</td><td class="text-end">@Format.Vnd(row.Amount)</td></tr> }</tbody></table>
+    </div></div></div>
+    <div class="col-12 col-lg-6"><div class="card shadow-sm"><div class="card-body">
+        <h2 class="h5">By payment method</h2>
+        <table class="table table-sm mb-0"><thead><tr><th>Method</th><th>Orders</th><th class="text-end">Revenue</th></tr></thead>
+            <tbody>@foreach (var row in r.ByPaymentMethod) { <tr><td>@row.Key</td><td>@row.Orders</td><td class="text-end">@Format.Vnd(row.Amount)</td></tr> }</tbody></table>
+    </div></div></div>
+</div>

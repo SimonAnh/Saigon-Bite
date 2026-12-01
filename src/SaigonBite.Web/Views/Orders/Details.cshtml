@@ -1,0 +1,64 @@
+@model Order
+@{
+    ViewData["Title"] = $"Order #{Model.Id}";
+    var flow = new[] { OrderStatus.Placed, OrderStatus.Confirmed, OrderStatus.Preparing, OrderStatus.Ready, OrderStatus.OutForDelivery, OrderStatus.Delivered };
+    var currentIndex = Array.IndexOf(flow, Model.Status);
+    bool canCancel = ViewBag.CanCancel;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">Order #@Model.Id <partial name="_StatusBadge" model="Model.Status" /></h1>
+    <div class="d-flex gap-2">
+        @if (Model.Status == OrderStatus.Placed) { <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">@T["Edit"]</a> }
+        @if (canCancel)
+        {
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Cancel this order?');"><button class="btn btn-outline-danger">@T["Cancel"]</button></form>
+        }
+    </div>
+</div>
+@if (currentIndex >= 0)
+{
+    <div class="stepper mb-4">
+        @for (int i = 0; i < flow.Length; i++)
+        {
+            <div class="step @(i < currentIndex ? "done" : i == currentIndex ? "current" : "")">@flow[i].Label()</div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-secondary">This order is <strong>@Model.Status.Label()</strong>. @Model.CancelReason</div>
+}
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <div class="card shadow-sm mb-3"><div class="card-body">
+            <h2 class="h6 text-muted">@ViewBag.HubName · @Model.DeliveryAddress · @Model.DistanceKm km</h2>
+            <ul class="list-unstyled mb-0">
+                @foreach (var l in Model.Lines) { <li class="d-flex justify-content-between"><span>@l.Quantity × @l.ItemName <span class="small text-muted">(@l.BrandName)</span></span><span>@Format.Vnd(l.LineTotal)</span></li> }
+            </ul>
+        </div></div>
+        <div class="card shadow-sm"><div class="card-body">
+            <h2 class="h6">@T["Timeline"] <span class="small text-muted">(NFR7)</span></h2>
+            <ul class="timeline mb-0">
+                @foreach (var h in Model.History.OrderBy(h => h.At).ThenBy(h => h.Id))
+                {
+                    <li><strong>@h.ToStatus.Label()</strong> <span class="small text-muted">@h.At.ToString("dd/MM HH:mm") · @h.ActorRole</span>@if (!string.IsNullOrEmpty(h.Reason)) { <div class="small">@h.Reason</div> }</li>
+                }
+            </ul>
+        </div></div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="card shadow-sm mb-3"><div class="card-body">
+            <partial name="_PriceBreakdown" model="(Model.Subtotal, Model.QuietDiscount, Model.VoucherDiscount, Model.FoodTotal, Model.DeliveryFee, Model.RushSurcharge, Model.RainSurcharge, Model.RawTotal, Model.Total, Model.Subtotal >= 300000m)" />
+            <div class="small text-muted mt-2">Snapshot: @Model.PlacedAt.ToString("dd/MM/yyyy HH:mm") · load @Model.SnapHubLoadPct.ToString("0.#")% · rain @(Model.SnapRainFlag ? "ON" : "off") @(Model.VoucherCode is null ? "" : "· voucher " + Model.VoucherCode)</div>
+        </div></div>
+        <div class="card shadow-sm"><div class="card-body">
+            <h2 class="h6">Payments – @Model.PaymentMethod</h2>
+            <table class="table table-sm mb-0">
+                @foreach (var p in Model.Payments.OrderBy(p => p.CreatedAt))
+                {
+                    <tr><td>@p.Kind</td><td>@p.Status</td><td class="text-end">@Format.Vnd(p.Amount)</td></tr>
+                }
+            </table>
+        </div></div>
+    </div>
+</div>
