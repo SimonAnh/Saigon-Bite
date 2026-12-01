@@ -20,6 +20,7 @@ public sealed class TestWorld
     public MenuService Menu { get; }
     public OrderService Orders { get; }
     public ReportService Reports { get; }
+    public RevenueReportService Revenue { get; }
     public AccountService Accounts { get; }
 
     public Hub Hub1 { get; }
@@ -50,6 +51,7 @@ public sealed class TestWorld
         Orders = new OrderService(Store, Store, Store, Store, Store, Store, Store, new PricingEngine(),
                                   Payments, new OrderStateMachine(), Hubs, Menu, Clock);
         Reports = new ReportService(Store, Store, Hubs);
+        Revenue = new RevenueReportService(Store);
         Accounts = new AccountService(Store, new FakeHasher(), Store, Clock);
 
         Hub1 = Hubs.Create(new HubInput("District 1 Hub", "12 Le Loi", "District 1", 10, new(8, 0, 0), new(23, 0, 0)));
