@@ -1,0 +1,18 @@
+@model HubUtilizationViewModel
+@{ ViewData["Title"] = "R2 – " + T["HubUtilization"]; }
+<h1 class="h3">R2 – @T["HubUtilization"]</h1>
+<p class="small text-muted">Orders handled = all orders except Cancelled. Average preparation time = Confirmed → Ready from the status history. Load = (Confirmed + Preparing) ÷ capacity.</p>
+<div class="table-responsive"><table class="table bg-white shadow-sm align-middle">
+    <thead><tr><th>Hub</th><th>Orders handled</th><th>Avg. prep time</th><th>Current load</th><th>Quiet Kitchen discounts</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model.Rows)
+    {
+        <tr>
+            <td>@r.HubName @(r.IsActive ? "" : "(inactive)")</td><td>@r.OrdersHandled</td>
+            <td>@(r.AvgPrepMinutes is double m ? $"{m:0.#} min" : "–")</td>
+            <td><span class="badge @Format.LoadBadge(r.CurrentLoadPct)">@r.CurrentLoadPct.ToString("0.#")%</span> <span class="small text-muted">of @r.Capacity</span></td>
+            <td>@r.QuietDiscounts</td>
+        </tr>
+    }
+    </tbody>
+</table></div>
