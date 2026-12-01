@@ -1,0 +1,44 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = T["Checkout"];
+    var q = Model.Quote; var p = q.Price;
+}
+<h1 class="h3 mb-3">@T["Checkout"] – @q.Hub.Name</h1>
+@if (q.VoucherMessage is not null) { <div class="alert alert-warning">[BR9] @q.VoucherMessage</div> }
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <div class="card shadow-sm"><div class="card-body">
+            <h2 class="h6 text-muted">Order lines</h2>
+            <ul class="list-unstyled mb-3">
+                @foreach (var l in q.Lines) { <li class="d-flex justify-content-between"><span>@l.Quantity × @l.Name</span><span>@Format.Vnd(l.LineTotal)</span></li> }
+            </ul>
+            <div class="small text-muted">
+                Price snapshot (BR17): placed at @q.SnapshotTime.ToString("dd/MM/yyyy HH:mm") · hub load @q.HubLoadPct.ToString("0.#")% · heavy rain @(q.RainFlag ? "ON" : "off") · @Model.Form.DistanceKm km
+            </div>
+        </div></div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="card shadow-sm"><div class="card-body">
+            <partial name="_PriceBreakdown" model="(p.Subtotal, p.QuietDiscount, p.VoucherDiscount, p.FoodTotal, p.DeliveryFee, p.RushSurcharge, p.RainSurcharge, p.RawTotal, p.Total, p.DeliveryWaived)" />
+            <form asp-action="Place" method="post" class="mt-3">
+                <input type="hidden" name="Address" value="@Model.Form.Address" />
+                <input type="hidden" name="DistanceKm" value="@Model.Form.DistanceKm.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                <input type="hidden" name="VoucherCode" value="@(q.Voucher?.Code)" />
+                <label class="form-label fw-semibold">@T["PaymentMethod"] <span class="text-muted small">(BR13, BR14)</span></label>
+                <div class="d-grid gap-2">
+                    @foreach (var m in q.PaymentMethods)
+                    {
+                        <button name="PaymentCode" value="@m.Code" class="btn btn-outline-dark text-start">
+                            <i class="bi @(m.IsOnline ? "bi-credit-card" : "bi-cash-coin")"></i> @m.DisplayName
+                            <span class="float-end small text-muted">@(m.IsOnline ? "Pay now (simulated)" : "Pay the shipper")</span>
+                        </button>
+                    }
+                </div>
+                @if (!q.PaymentMethods.Any(m => !m.IsOnline))
+                {
+                    <p class="small text-danger mt-2 mb-0">Cash on Delivery is not available for totals above 1,000,000 ₫ (BR14).</p>
+                }
+            </form>
+        </div></div>
+    </div>
+</div>

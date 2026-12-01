@@ -1,0 +1,21 @@
+@model List<Order>
+@{ ViewData["Title"] = T["MyOrders"]; var hubs = (Dictionary<int, string>)ViewBag.HubNames; }
+<h1 class="h3 mb-3">@T["MyOrders"]</h1>
+@if (!Model.Any()) { <div class="alert alert-secondary">No orders yet.</div> }
+else
+{
+<div class="table-responsive"><table class="table table-hover bg-white shadow-sm align-middle">
+    <thead><tr><th>#</th><th>Placed</th><th>Hub</th><th>@T["Status"]</th><th>Payment</th><th class="text-end">@T["Total"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var o in Model)
+    {
+        <tr>
+            <td>@o.Id</td><td>@o.PlacedAt.ToString("dd/MM HH:mm")</td><td>@hubs.GetValueOrDefault(o.HubId)</td>
+            <td><partial name="_StatusBadge" model="o.Status" /></td><td>@o.PaymentMethod</td>
+            <td class="text-end">@Format.Vnd(o.Total)</td>
+            <td><a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@o.Id">@T["Details"]</a></td>
+        </tr>
+    }
+    </tbody>
+</table></div>
+}

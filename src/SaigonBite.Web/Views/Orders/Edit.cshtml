@@ -1,0 +1,26 @@
+@model EditOrderViewModel
+@{
+    ViewData["Title"] = $"Edit order #{Model.Order.Id}";
+    var current = Model.Order.Lines.ToDictionary(l => l.MenuItemId, l => l.Quantity);
+}
+<h1 class="h3">@T["Edit"] #@Model.Order.Id</h1>
+<p class="text-muted">Allowed only while the order is Placed (FR9). The price is recalculated with the original snapshot (BR17): time @Model.Order.PlacedAt.ToString("HH:mm"), load @Model.Order.SnapHubLoadPct.ToString("0.#")%, rain @(Model.Order.SnapRainFlag ? "ON" : "off").</p>
+<form asp-action="Edit" asp-route-id="@Model.Order.Id" method="post">
+    <div class="table-responsive"><table class="table bg-white shadow-sm align-middle">
+        <thead><tr><th>Item</th><th>@T["Price"]</th><th style="width:140px">@T["Quantity"]</th></tr></thead>
+        <tbody>
+        @foreach (var line in Model.Order.Lines)
+        {
+            <tr><td>@line.ItemName <span class="small text-muted">(on order)</span></td><td>@Format.Vnd(line.UnitPrice)</td>
+                <td><input type="number" name="qty[@line.MenuItemId]" value="@line.Quantity" min="0" max="20" class="form-control form-control-sm" /></td></tr>
+        }
+        @foreach (var item in Model.Available.Where(a => !current.ContainsKey(a.Id)))
+        {
+            <tr><td>@item.Name <span class="small text-muted">(@item.Brand?.Name)</span></td><td>@Format.Vnd(item.Price)</td>
+                <td><input type="number" name="qty[@item.Id]" value="0" min="0" max="20" class="form-control form-control-sm" /></td></tr>
+        }
+        </tbody>
+    </table></div>
+    <button class="btn btn-warning">@T["Save"]</button>
+    <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Order.Id">@T["Back"]</a>
+</form>
