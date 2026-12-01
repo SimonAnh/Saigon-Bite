@@ -1,0 +1,29 @@
+@model List<Order>
+@{ ViewData["Title"] = T["Deliveries"]; var hubs = (Dictionary<int, string>)ViewBag.HubNames; }
+<h1 class="h3 mb-3">@T["Deliveries"]</h1>
+@if (!Model.Any(o => !o.IsTerminal)) { <div class="alert alert-secondary">No deliveries assigned to you right now.</div> }
+<div class="row g-3">
+@foreach (var o in Model.Where(o => !o.IsTerminal))
+{
+    <div class="col-12 col-md-6"><div class="card shadow-sm"><div class="card-body">
+        <div class="d-flex justify-content-between"><strong>#@o.Id – @hubs.GetValueOrDefault(o.HubId)</strong><partial name="_StatusBadge" model="o.Status" /></div>
+        <div class="small text-muted mb-2">@o.DeliveryAddress · @o.DistanceKm km</div>
+        <div class="mb-2">@o.PaymentMethod · <strong>@Format.Vnd(o.Total)</strong> @(o.IsCashOnDelivery ? (o.CashCollected ? "· cash collected" : "· collect cash") : "· paid online")</div>
+        <div class="d-flex flex-wrap gap-1">
+            @if (o.Status == OrderStatus.Ready)
+            {
+                <form asp-action="PickUp" asp-route-id="@o.Id" method="post"><button class="btn btn-sm btn-primary">Pick up</button></form>
+            }
+            @if (o.Status == OrderStatus.OutForDelivery)
+            {
+                if (o.IsCashOnDelivery && !o.CashCollected)
+                {
+                    <form asp-action="ConfirmCash" asp-route-id="@o.Id" method="post"><button class="btn btn-sm btn-outline-success">Confirm cash collected</button></form>
+                }
+                <form asp-action="Deliver" asp-route-id="@o.Id" method="post"><button class="btn btn-sm btn-success">Delivered</button></form>
+                <form asp-action="Fail" asp-route-id="@o.Id" method="post" onsubmit="return confirm('Customer unreachable?');"><button class="btn btn-sm btn-outline-danger">Failed</button></form>
+            }
+        </div>
+    </div></div></div>
+}
+</div>
