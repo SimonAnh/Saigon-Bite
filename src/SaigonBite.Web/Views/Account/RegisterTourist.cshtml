@@ -1,0 +1,15 @@
+@model RegisterTouristForm
+@{ ViewData["Title"] = "Register – Foreign Tourist"; }
+<div class="row justify-content-center"><div class="col-12 col-md-6">
+<div class="card shadow-sm"><div class="card-body p-4">
+    <h1 class="h4">Foreign Tourist</h1>
+    <form asp-action="RegisterTourist" method="post">
+        <div asp-validation-summary="All" class="text-danger small"></div>
+        <div class="mb-3"><label asp-for="Passport" class="form-label"></label><input asp-for="Passport" class="form-control" /><div class="form-text">6 to 9 letters or digits (BR18).</div></div>
+        <div class="mb-3"><label asp-for="Nationality" class="form-label"></label><input asp-for="Nationality" class="form-control" /></div>
+        <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /></div>
+        <div class="mb-3"><label asp-for="DisplayName" class="form-label"></label><input asp-for="DisplayName" class="form-control" /></div>
+        <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" /><div class="form-text">At least 8 characters.</div></div>
+        <button class="btn btn-warning w-100">@T["Register"]</button>
+    </form>
+</div></div></div></div>

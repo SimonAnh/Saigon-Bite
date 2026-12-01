@@ -1,0 +1,16 @@
+@model VerifyForm
+@{ ViewData["Title"] = "Verify"; }
+<div class="row justify-content-center"><div class="col-12 col-md-5">
+<div class="card shadow-sm"><div class="card-body p-4">
+    <h1 class="h4">Verify your account</h1>
+    @if (!string.IsNullOrEmpty(Model.SimulatedCode))
+    {
+        <div class="alert alert-info small">Simulated @Model.Channel code: <strong class="fs-5">@Model.SimulatedCode</strong></div>
+    }
+    <form asp-action="Verify" method="post">
+        <div asp-validation-summary="All" class="text-danger small"></div>
+        <input type="hidden" asp-for="UserId" /><input type="hidden" asp-for="Channel" />
+        <div class="mb-3"><label asp-for="Code" class="form-label">6-digit code</label><input asp-for="Code" class="form-control" /></div>
+        <button class="btn btn-warning w-100">Verify</button>
+    </form>
+</div></div></div></div>

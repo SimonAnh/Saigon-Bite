@@ -1,0 +1,22 @@
+@model LoginForm
+@{ ViewData["Title"] = T["Login"]; }
+<div class="row justify-content-center">
+    <div class="col-12 col-md-6 col-lg-5">
+        <div class="card shadow-sm"><div class="card-body p-4">
+            <h1 class="h4 mb-3">@T["Login"]</h1>
+            <form asp-action="Login" method="post">
+                <div asp-validation-summary="All" class="text-danger small"></div>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div class="mb-3"><label asp-for="LoginName" class="form-label"></label><input asp-for="LoginName" class="form-control" /></div>
+                <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" /></div>
+                <button class="btn btn-warning w-100">@T["Login"]</button>
+            </form>
+            <hr />
+            <p class="small text-muted mb-1">Demo accounts (password <code>Password1!</code>):</p>
+            <ul class="small text-muted mb-0">
+                <li>Local customer: <code>0901234567</code> · Tourist: <code>emma.hall@example.com</code></li>
+                <li>Kitchen: <code>kitchen.d1</code> · Shipper: <code>shipper1</code> · Admin: <code>admin</code></li>
+            </ul>
+        </div></div>
+    </div>
+</div>
