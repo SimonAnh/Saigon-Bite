@@ -1,0 +1,28 @@
+@model List<(Hub Hub, HubLoad Load)>
+@{ ViewData["Title"] = T["Hubs"]; }
+<div class="p-4 mb-4 rounded-3 bg-white shadow-sm">
+    <h1 class="h3 fw-bold">@T["ChooseHub"]</h1>
+    <p class="text-muted mb-0">Quiet kitchens (load under 30%) give <strong>10% off</strong> your food (BR7). Kitchens at 90% load or more take no new orders (BR8).</p>
+</div>
+<div class="row g-3">
+    @foreach (var (hub, load) in Model)
+    {
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card hub-card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h2 class="h5 card-title">@hub.Name</h2>
+                        <span class="badge @Format.LoadBadge(load.Percent)">@T["Load"] @load.Percent.ToString("0.#")%</span>
+                    </div>
+                    <p class="text-muted small mb-2"><i class="bi bi-geo-alt"></i> @hub.Address, @hub.District · @(hub.OpensAt.ToString("hh\\:mm"))–@(hub.ClosesAt.ToString("hh\\:mm"))</p>
+                    <p class="small mb-2">@string.Join(" · ", hub.HubBrands.Select(b => b.Brand?.Name))</p>
+                    @if (load.IsQuiet) { <span class="badge bg-success-subtle text-success-emphasis mb-2">Quiet Kitchen −10%</span> }
+                    @if (load.IsProtected) { <span class="badge bg-danger-subtle text-danger-emphasis mb-2">Busy – not taking orders</span> }
+                </div>
+                <div class="card-footer bg-white border-0">
+                    <a class="btn btn-warning w-100" asp-controller="Menu" asp-action="Hub" asp-route-id="@hub.Id">@T["ViewMenu"]</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
