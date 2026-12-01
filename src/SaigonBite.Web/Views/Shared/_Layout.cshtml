@@ -1,0 +1,83 @@
+@{
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<!DOCTYPE html>
+<html lang="@(T.IsVietnamese ? "vi" : "en")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] – SaigonBite</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark sb-nav">
+    <div class="container">
+        <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index"><i class="bi bi-fire"></i> SaigonBite</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav me-auto">
+                @if (User.IsCustomer() || User.Identity?.IsAuthenticated != true)
+                {
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">@T["Hubs"]</a></li>
+                }
+                @if (User.IsCustomer())
+                {
+                    <li class="nav-item"><a class="nav-link" asp-controller="Cart" asp-action="Index"><i class="bi bi-cart3"></i> @T["Cart"]</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Orders" asp-action="Index">@T["MyOrders"]</a></li>
+                }
+                @if (User.IsInRole(Roles.Kitchen))
+                {
+                    <li class="nav-item"><a class="nav-link" asp-controller="Kitchen" asp-action="Index">@T["Kitchen"]</a></li>
+                }
+                @if (User.IsInRole(Roles.Shipper))
+                {
+                    <li class="nav-item"><a class="nav-link" asp-controller="Shipper" asp-action="Index">@T["Deliveries"]</a></li>
+                }
+                @if (User.IsInRole(Roles.Admin))
+                {
+                    <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Index">@T["Admin"]</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Hubs" asp-action="Index">@T["Hubs"]</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Brands" asp-action="Index">@T["Brands"]</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="MenuItems" asp-action="Index">@T["MenuItems"]</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Vouchers" asp-action="Index">@T["Vouchers"]</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">@T["Reports"]</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" asp-controller="Reports" asp-action="Revenue">R1 – @T["Revenue"]</a></li>
+                            <li><a class="dropdown-item" asp-controller="Reports" asp-action="HubUtilization">R2 – @T["HubUtilization"]</a></li>
+                        </ul>
+                    </li>
+                }
+            </ul>
+            <div class="d-flex align-items-center gap-2">
+                <div class="btn-group btn-group-sm">
+                    <a class="btn @(T.IsVietnamese ? "btn-outline-light" : "btn-light")" asp-controller="Home" asp-action="SetLanguage" asp-route-lang="en" asp-route-returnUrl="@returnUrl">EN</a>
+                    <a class="btn @(T.IsVietnamese ? "btn-light" : "btn-outline-light")" asp-controller="Home" asp-action="SetLanguage" asp-route-lang="vi" asp-route-returnUrl="@returnUrl">VI</a>
+                </div>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span class="text-white-50 small d-none d-md-inline">@User.Identity.Name</span>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                        <button class="btn btn-sm btn-outline-light">@T["Logout"]</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn btn-sm btn-light" asp-controller="Account" asp-action="Login">@T["Login"]</a>
+                    <a class="btn btn-sm btn-outline-light" asp-controller="Account" asp-action="Register">@T["Register"]</a>
+                }
+            </div>
+        </div>
+    </div>
+</nav>
+<main class="container py-4">
+    <partial name="_Alerts" />
+    @RenderBody()
+</main>
+<footer class="container text-muted small pb-4">SaigonBite · Software Engineering Sem01_2627 · Tier 3 ASP.NET Core MVC + EF Core Code First</footer>
+<script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

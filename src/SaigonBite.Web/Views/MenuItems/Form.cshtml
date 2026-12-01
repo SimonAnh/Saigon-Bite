@@ -1,0 +1,14 @@
+@model MenuItemForm
+@{ ViewData["Title"] = Model.Id is null ? "New menu item" : "Edit menu item"; var brands = (List<Brand>)ViewBag.Brands; }
+<h1 class="h3">@ViewData["Title"]</h1>
+<form asp-action="@(Model.Id is null ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post" class="card shadow-sm"><div class="card-body row g-3">
+    <div asp-validation-summary="All" class="text-danger small col-12"></div>
+    <div class="col-12 col-md-6"><label asp-for="BrandId" class="form-label"></label>
+        <select asp-for="BrandId" class="form-select" disabled="@(Model.Id is not null)">@foreach (var b in brands) { <option value="@b.Id">@b.Name</option> }</select></div>
+    <div class="col-12 col-md-6"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /></div>
+    <div class="col-12 col-md-4"><label asp-for="Category" class="form-label"></label><input asp-for="Category" class="form-control" placeholder="noodles, rice, drinks…" /></div>
+    <div class="col-12 col-md-4"><label asp-for="Price" class="form-label"></label><input asp-for="Price" class="form-control" /><div class="form-text">Must be greater than 0 (FR22).</div></div>
+    <div class="col-12 col-md-4 d-flex align-items-end"><div class="form-check"><input asp-for="IsAvailable" class="form-check-input" /><label asp-for="IsAvailable" class="form-check-label"></label></div></div>
+    @if (Model.Id is not null) { <input type="hidden" asp-for="BrandId" /> }
+    <div class="col-12"><button class="btn btn-warning">@T["Save"]</button> <a asp-action="Index" class="btn btn-link">@T["Back"]</a></div>
+</div></form>
