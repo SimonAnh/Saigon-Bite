@@ -1,0 +1,11 @@
+.sb-nav { background: linear-gradient(90deg, #c2410c, #ea580c); }
+.hub-card { transition: transform .15s; }
+.hub-card:hover { transform: translateY(-2px); }
+.price-table td { padding: .35rem .25rem; }
+.timeline { list-style: none; padding-left: 0; border-left: 3px solid #fdba74; }
+.timeline li { padding: 0 0 .9rem 1rem; position: relative; }
+.timeline li::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #ea580c; position: absolute; left: -7.5px; top: 5px; }
+.stepper { display: flex; flex-wrap: wrap; gap: .35rem; }
+.stepper .step { flex: 1 1 110px; text-align: center; padding: .4rem; border-radius: .4rem; background: #e9ecef; font-size: .85rem; }
+.stepper .step.done { background: #fed7aa; }
+.stepper .step.current { background: #ea580c; color: #fff; font-weight: 600; }
