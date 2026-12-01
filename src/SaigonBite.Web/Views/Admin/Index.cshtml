@@ -1,0 +1,40 @@
+@model AdminDashboardViewModel
+@{ ViewData["Title"] = T["Admin"]; }
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">@T["Admin"]</h1>
+    <form asp-action="SetRain" method="post" class="d-flex align-items-center gap-2">
+        <span>Heavy-rain flag (BR5): <strong class="@(Model.HeavyRain ? "text-primary" : "text-muted")">@(Model.HeavyRain ? "ON" : "OFF")</strong></span>
+        <input type="hidden" name="on" value="@((!Model.HeavyRain).ToString().ToLower())" />
+        <button class="btn btn-sm @(Model.HeavyRain ? "btn-outline-secondary" : "btn-primary")"><i class="bi bi-cloud-rain"></i> Turn @(Model.HeavyRain ? "off" : "on")</button>
+    </form>
+</div>
+<div class="table-responsive"><table class="table bg-white shadow-sm align-middle small">
+    <thead><tr><th>#</th><th>Placed</th><th>Hub</th><th>@T["Status"]</th><th>Payment</th><th class="text-end">@T["Total"]</th><th>Shipper / actions</th></tr></thead>
+    <tbody>
+    @foreach (var o in Model.Orders)
+    {
+        <tr>
+            <td>@o.Id</td><td>@o.PlacedAt.ToString("dd/MM HH:mm")</td><td>@Model.HubNames.GetValueOrDefault(o.HubId)</td>
+            <td><partial name="_StatusBadge" model="o.Status" /></td><td>@o.PaymentMethod</td><td class="text-end">@Format.Vnd(o.Total)</td>
+            <td>
+                @if (o.Status == OrderStatus.Ready && o.ShipperId is null)
+                {
+                    <form asp-action="AssignShipper" method="post" class="d-flex gap-1">
+                        <input type="hidden" name="id" value="@o.Id" />
+                        <select name="shipperId" class="form-select form-select-sm">@foreach (var s in Model.Shippers) { <option value="@s.Id">@s.DisplayName</option> }</select>
+                        <button class="btn btn-sm btn-primary">Assign</button>
+                    </form>
+                }
+                else if (o.ShipperId is int sid)
+                {
+                    <span>@(Model.Shippers.FirstOrDefault(s => s.Id == sid)?.DisplayName ?? $"#{sid}")</span>
+                }
+                @if (o.Status == OrderStatus.Confirmed)
+                {
+                    <form asp-action="Cancel" method="post" class="d-inline"><input type="hidden" name="id" value="@o.Id" /><button class="btn btn-sm btn-outline-danger">Cancel</button></form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table></div>
