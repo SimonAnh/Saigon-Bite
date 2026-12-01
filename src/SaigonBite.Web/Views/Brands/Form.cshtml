@@ -1,0 +1,10 @@
+@model BrandForm
+@{ ViewData["Title"] = Model.Id is null ? "New brand" : "Edit brand"; }
+<h1 class="h3">@ViewData["Title"]</h1>
+<form asp-action="@(Model.Id is null ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post" class="card shadow-sm"><div class="card-body">
+    <div asp-validation-summary="All" class="text-danger small"></div>
+    <div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><div class="form-text">Must be unique (FR17).</div></div>
+    <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control"></textarea></div>
+    <div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Active</label></div>
+    <button class="btn btn-warning">@T["Save"]</button> <a asp-action="Index" class="btn btn-link">@T["Back"]</a>
+</div></form>
