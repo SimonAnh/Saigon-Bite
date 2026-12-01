@@ -58,6 +58,7 @@ builder.Services.AddScoped<VoucherService>();
 builder.Services.AddScoped<SettingsService>();
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<ReportService>();
+builder.Services.AddScoped<RevenueReportService>();   // R1 (UC1)
 
 // ---------- Tier 1 helpers ----------
 builder.Services.AddScoped<UiText>();
